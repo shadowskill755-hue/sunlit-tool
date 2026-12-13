@@ -1,0 +1,91 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user's profile and active Pro tier entitlement.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authMethod": {
+          "type": "string",
+          "enum": ["google", "account", "guest"]
+        },
+        "username": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "tierId": {
+          "type": "string",
+          "enum": ["free", "pro", "pro-plus", "pro-max"]
+        },
+        "tierLabel": {
+          "type": "string",
+          "enum": ["Free User", "Pro", "Pro Plus", "Pro Max"]
+        },
+        "tierDuration": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "tierActivatedAt": {
+          "type": "number"
+        },
+        "tierExpiresAt": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "authMethod", "username", "tierId", "tierLabel", "updatedAt"]
+    },
+    "RedeemedKey": {
+      "title": "RedeemedKey",
+      "description": "Immutable record of a one-time encrypted activation key hash consumed for life.",
+      "type": "object",
+      "properties": {
+        "keyHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "redeemedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tierId": {
+          "type": "string",
+          "enum": ["pro", "pro-plus", "pro-max"]
+        },
+        "redeemedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["keyHash", "redeemedByUid", "tierId", "redeemedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile and active Pro subscription state."
+    },
+    "/redeemedKeys/{keyHash}": {
+      "schema": { "$ref": "#/entities/RedeemedKey" },
+      "description": "Permanent single-use ledger keyed by the SHA-256 activation key digest."
+    }
+  }
+}
